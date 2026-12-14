@@ -1,0 +1,14 @@
+const express = require('express');
+const cors = require('cors');
+const { PrismaClient } = require('@prisma/client');
+const app = express();
+const prisma = new PrismaClient();
+app.use(cors());
+app.use(express.json());
+app.get('/', (req,res)=>res.json({status:'ok', app:'mk-cloud backend'}));
+app.get('/items', async (req,res)=>res.json(await prisma.item.findMany({orderBy:{id:'asc'}})));
+app.post('/items', async (req,res)=>res.status(201).json(await prisma.item.create({data:{name:req.body.name, description:req.body.description||null}})));
+app.put('/items/:id', async (req,res)=>res.json(await prisma.item.update({where:{id:Number(req.params.id)},data:{name:req.body.name, description:req.body.description||null}})));
+app.delete('/items/:id', async (req,res)=>{await prisma.item.delete({where:{id:Number(req.params.id)}});res.json({deleted:true});});
+const port = process.env.PORT || 3000;
+app.listen(port, ()=>console.log('Backend running on port '+port));
